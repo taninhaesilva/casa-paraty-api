@@ -1,0 +1,4 @@
+flask
+flask-openapi3[swagger]
+flask-cors
+pydantic
