@@ -4,7 +4,7 @@ Schemas: dizem qual e o formato dos dados que entram e saem da API.
 O flask-openapi3 usa esses schemas para montar a documentacao do
 Swagger sozinho. Cada classe e so uma lista de campos com seus tipos.
 """
-from typing import Optional
+from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
@@ -37,3 +37,55 @@ class BuscaResumo(BaseModel):
     """Periodo do resumo financeiro."""
     periodo: str = Field(description="Use AAAA-MM para um mes (ex.: 2027-01) "
                                      "ou AAAA para o ano todo (ex.: 2027).")
+
+
+# ---- Formatos das RESPOSTAS (aparecem no Swagger) ----
+
+class MensagemSaida(BaseModel):
+    """Resposta com uma mensagem (sucesso ou erro)."""
+    mensagem: str
+
+
+class CadastroSaida(BaseModel):
+    """Resposta de um cadastro: o numero criado e uma mensagem."""
+    id: int
+    mensagem: str
+
+
+class ReservaSaida(BaseModel):
+    """Uma reserva, do jeito que esta no banco."""
+    id: int
+    hospede: str
+    plataforma: str
+    check_in: str
+    check_out: str
+    valor: float
+
+
+class ListaReservas(BaseModel):
+    reservas: List[ReservaSaida]
+
+
+class DespesaSaida(BaseModel):
+    """Uma despesa, do jeito que esta no banco."""
+    id: int
+    data: str
+    categoria: str
+    descricao: str
+    valor: float
+    reserva_id: Optional[int] = None
+
+
+class ListaDespesas(BaseModel):
+    despesas: List[DespesaSaida]
+
+
+class ResumoSaida(BaseModel):
+    """Resultado financeiro do periodo."""
+    periodo: str
+    receita: float
+    comissoes: float
+    despesas: float
+    resultado: float
+    situacao: str
+    quantidade_reservas: int

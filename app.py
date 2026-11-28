@@ -43,7 +43,9 @@ def home():
 
 # ====== RESERVAS ======
 
-@app.post("/reserva", tags=[tag_reserva])
+@app.post("/reserva", tags=[tag_reserva],
+          responses={"201": schemas.CadastroSaida, "400": schemas.MensagemSaida,
+                     "409": schemas.MensagemSaida})
 def cadastra_reserva(body: schemas.ReservaEntrada):
     """Cadastra uma nova reserva.
 
@@ -77,7 +79,8 @@ def cadastra_reserva(body: schemas.ReservaEntrada):
     return {"id": novo_id, "mensagem": "Reserva cadastrada com sucesso!"}, 201
 
 
-@app.get("/reservas", tags=[tag_reserva])
+@app.get("/reservas", tags=[tag_reserva],
+         responses={"200": schemas.ListaReservas})
 def lista_reservas():
     """Lista todas as reservas, ordenadas pela data de entrada."""
     conexao = banco.conecta()
@@ -90,7 +93,9 @@ def lista_reservas():
     return {"reservas": reservas}, 200
 
 
-@app.put("/reserva", tags=[tag_reserva])
+@app.put("/reserva", tags=[tag_reserva],
+         responses={"200": schemas.MensagemSaida, "400": schemas.MensagemSaida,
+                    "404": schemas.MensagemSaida, "409": schemas.MensagemSaida})
 def atualiza_reserva(query: schemas.BuscaPorId, body: schemas.ReservaEntrada):
     """Edita uma reserva que ja existe."""
     if body.check_out <= body.check_in:
@@ -122,7 +127,8 @@ def atualiza_reserva(query: schemas.BuscaPorId, body: schemas.ReservaEntrada):
     return {"mensagem": "Reserva atualizada com sucesso!"}, 200
 
 
-@app.delete("/reserva", tags=[tag_reserva])
+@app.delete("/reserva", tags=[tag_reserva],
+            responses={"200": schemas.MensagemSaida, "404": schemas.MensagemSaida})
 def deleta_reserva(query: schemas.BuscaPorId):
     """Apaga uma reserva pelo numero (id)."""
     conexao = banco.conecta()
@@ -140,7 +146,8 @@ def deleta_reserva(query: schemas.BuscaPorId):
 
 # ====== DESPESAS ======
 
-@app.post("/despesa", tags=[tag_despesa])
+@app.post("/despesa", tags=[tag_despesa],
+          responses={"201": schemas.CadastroSaida})
 def cadastra_despesa(body: schemas.DespesaEntrada):
     """Cadastra uma despesa da casa."""
     conexao = banco.conecta()
@@ -155,7 +162,8 @@ def cadastra_despesa(body: schemas.DespesaEntrada):
     return {"id": novo_id, "mensagem": "Despesa cadastrada com sucesso!"}, 201
 
 
-@app.get("/despesas", tags=[tag_despesa])
+@app.get("/despesas", tags=[tag_despesa],
+         responses={"200": schemas.ListaDespesas})
 def lista_despesas():
     """Lista todas as despesas, das mais novas para as mais antigas."""
     conexao = banco.conecta()
@@ -168,7 +176,8 @@ def lista_despesas():
     return {"despesas": despesas}, 200
 
 
-@app.delete("/despesa", tags=[tag_despesa])
+@app.delete("/despesa", tags=[tag_despesa],
+            responses={"200": schemas.MensagemSaida, "404": schemas.MensagemSaida})
 def deleta_despesa(query: schemas.BuscaPorId):
     """Apaga uma despesa pelo numero (id)."""
     conexao = banco.conecta()
@@ -186,7 +195,8 @@ def deleta_despesa(query: schemas.BuscaPorId):
 
 # ====== RESUMO ======
 
-@app.get("/resumo", tags=[tag_resumo])
+@app.get("/resumo", tags=[tag_resumo],
+         responses={"200": schemas.ResumoSaida})
 def resumo(query: schemas.BuscaResumo):
     """Mostra se a casa deu lucro ou prejuizo no periodo.
 
