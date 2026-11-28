@@ -3,11 +3,11 @@ Casa Paraty API - versao simples.
 
 API para controlar o aluguel de temporada de uma casa em Paraty:
 cadastrar reservas (de Airbnb, Booking ou diretas), anotar despesas
-e ver se o mes deu lucro ou prejuizo.
+e ver se o mês deu lucro ou prejuízo.
 
 Este arquivo tem todas as rotas. Ele usa:
   - banco.py   -> abre o banco e cria as tabelas
-  - schemas.py -> formato dos dados (e a documentacao do Swagger)
+  - schemas.py -> formato dos dados (e a documentação do Swagger)
 """
 from flask import redirect
 from flask_cors import CORS
@@ -30,14 +30,14 @@ COMISSOES = {"Airbnb": 15, "Booking": 15, "Direto": 0}
 # Etiquetas que agrupam as rotas na tela do Swagger
 tag_reserva = Tag(name="Reserva", description="Cadastro e consulta de reservas.")
 tag_despesa = Tag(name="Despesa", description="Gastos da casa.")
-tag_resumo = Tag(name="Resumo", description="Lucro ou prejuizo do periodo.")
+tag_resumo = Tag(name="Resumo", description="Lucro ou prejuízo do período.")
 
 
 # ====== PAGINA INICIAL ======
 
 @app.get("/")
 def home():
-    """Leva para a documentacao da API (escolha Swagger)."""
+    """Leva para a documentação da API (escolha Swagger)."""
     return redirect("/openapi")
 
 
@@ -49,12 +49,12 @@ def home():
 def cadastra_reserva(body: schemas.ReservaEntrada):
     """Cadastra uma nova reserva.
 
-    Nao deixa cadastrar se a saida for antes da entrada (400),
+    Não deixa cadastrar se a saída for antes da entrada (400),
     nem se as datas baterem com outra reserva (409).
     """
     # 1) a saida tem que ser depois da entrada
     if body.check_out <= body.check_in:
-        return {"mensagem": "A data de saida deve ser depois da entrada."}, 400
+        return {"mensagem": "A data de saída deve ser depois da entrada."}, 400
 
     conexao = banco.conecta()
 
@@ -65,7 +65,7 @@ def cadastra_reserva(body: schemas.ReservaEntrada):
     ).fetchone()
     if ocupada is not None:
         conexao.close()
-        return {"mensagem": "Ja existe uma reserva nessas datas."}, 409
+        return {"mensagem": "Já existe uma reserva nessas datas."}, 409
 
     # 3) grava a reserva
     cursor = conexao.execute(
@@ -97,16 +97,16 @@ def lista_reservas():
          responses={"200": schemas.MensagemSaida, "400": schemas.MensagemSaida,
                     "404": schemas.MensagemSaida, "409": schemas.MensagemSaida})
 def atualiza_reserva(query: schemas.BuscaPorId, body: schemas.ReservaEntrada):
-    """Edita uma reserva que ja existe."""
+    """Edita uma reserva que já existe."""
     if body.check_out <= body.check_in:
-        return {"mensagem": "A data de saida deve ser depois da entrada."}, 400
+        return {"mensagem": "A data de saída deve ser depois da entrada."}, 400
 
     conexao = banco.conecta()
 
     existe = conexao.execute("SELECT * FROM reserva WHERE id = ?", (query.id,)).fetchone()
     if existe is None:
         conexao.close()
-        return {"mensagem": "Reserva nao encontrada."}, 404
+        return {"mensagem": "Reserva não encontrada."}, 404
 
     # verifica conflito de datas, sem contar a propria reserva (id != ?)
     ocupada = conexao.execute(
@@ -115,7 +115,7 @@ def atualiza_reserva(query: schemas.BuscaPorId, body: schemas.ReservaEntrada):
     ).fetchone()
     if ocupada is not None:
         conexao.close()
-        return {"mensagem": "Ja existe uma reserva nessas datas."}, 409
+        return {"mensagem": "Já existe uma reserva nessas datas."}, 409
 
     conexao.execute(
         "UPDATE reserva SET hospede = ?, plataforma = ?, check_in = ?, "
@@ -130,13 +130,13 @@ def atualiza_reserva(query: schemas.BuscaPorId, body: schemas.ReservaEntrada):
 @app.delete("/reserva", tags=[tag_reserva],
             responses={"200": schemas.MensagemSaida, "404": schemas.MensagemSaida})
 def deleta_reserva(query: schemas.BuscaPorId):
-    """Apaga uma reserva pelo numero (id)."""
+    """Apaga uma reserva pelo número (id)."""
     conexao = banco.conecta()
 
     existe = conexao.execute("SELECT * FROM reserva WHERE id = ?", (query.id,)).fetchone()
     if existe is None:
         conexao.close()
-        return {"mensagem": "Reserva nao encontrada."}, 404
+        return {"mensagem": "Reserva não encontrada."}, 404
 
     conexao.execute("DELETE FROM reserva WHERE id = ?", (query.id,))
     conexao.commit()
@@ -179,13 +179,13 @@ def lista_despesas():
 @app.delete("/despesa", tags=[tag_despesa],
             responses={"200": schemas.MensagemSaida, "404": schemas.MensagemSaida})
 def deleta_despesa(query: schemas.BuscaPorId):
-    """Apaga uma despesa pelo numero (id)."""
+    """Apaga uma despesa pelo número (id)."""
     conexao = banco.conecta()
 
     existe = conexao.execute("SELECT * FROM despesa WHERE id = ?", (query.id,)).fetchone()
     if existe is None:
         conexao.close()
-        return {"mensagem": "Despesa nao encontrada."}, 404
+        return {"mensagem": "Despesa não encontrada."}, 404
 
     conexao.execute("DELETE FROM despesa WHERE id = ?", (query.id,))
     conexao.commit()
@@ -198,10 +198,10 @@ def deleta_despesa(query: schemas.BuscaPorId):
 @app.get("/resumo", tags=[tag_resumo],
          responses={"200": schemas.ResumoSaida})
 def resumo(query: schemas.BuscaResumo):
-    """Mostra se a casa deu lucro ou prejuizo no periodo.
+    """Mostra se a casa deu lucro ou prejuízo no período.
 
     Conta: receita das reservas - comissoes das plataformas - despesas.
-    O periodo pode ser um mes (2027-01) ou um ano inteiro (2027).
+    O período pode ser um mês (2027-01) ou um ano inteiro (2027).
     """
     periodo = query.periodo
 
@@ -221,7 +221,7 @@ def resumo(query: schemas.BuscaResumo):
     comissoes = 0
     for r in reservas:
         receita = receita + r["valor"]
-        percentual = COMISSOES.get(r["plataforma"], 0)  # 0 se a plataforma nao estiver na lista
+        percentual = COMISSOES.get(r["plataforma"], 0)  # 0 se a plataforma não estiver na lista
         comissoes = comissoes + r["valor"] * percentual / 100
 
     # Soma as despesas
