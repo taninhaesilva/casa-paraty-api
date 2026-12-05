@@ -69,6 +69,7 @@ O arquivo do banco (`casa_paraty.db`) é criado sozinho na primeira vez que a AP
 | DELETE | `/reserva?id=` | Apaga uma reserva |
 | POST | `/despesa` | Cadastra uma despesa |
 | GET | `/despesas` | Lista todas as despesas |
+| PUT | `/despesa?id=` | Edita uma despesa |
 | DELETE | `/despesa?id=` | Apaga uma despesa |
 | GET | `/resumo?periodo=` | Mostra o lucro ou prejuízo (ex.: `2027-01` ou `2027`) |
 

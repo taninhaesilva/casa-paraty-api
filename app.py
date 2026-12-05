@@ -176,6 +176,27 @@ def lista_despesas():
     return {"despesas": despesas}, 200
 
 
+@app.put("/despesa", tags=[tag_despesa],
+         responses={"200": schemas.MensagemSaida, "404": schemas.MensagemSaida})
+def atualiza_despesa(query: schemas.BuscaPorId, body: schemas.DespesaEntrada):
+    """Edita uma despesa que já existe."""
+    conexao = banco.conecta()
+
+    existe = conexao.execute("SELECT * FROM despesa WHERE id = ?", (query.id,)).fetchone()
+    if existe is None:
+        conexao.close()
+        return {"mensagem": "Despesa não encontrada."}, 404
+
+    conexao.execute(
+        "UPDATE despesa SET data = ?, categoria = ?, descricao = ?, valor = ?, "
+        "reserva_id = ? WHERE id = ?",
+        (body.data, body.categoria, body.descricao, body.valor, body.reserva_id, query.id)
+    )
+    conexao.commit()
+    conexao.close()
+    return {"mensagem": "Despesa atualizada com sucesso!"}, 200
+
+
 @app.delete("/despesa", tags=[tag_despesa],
             responses={"200": schemas.MensagemSaida, "404": schemas.MensagemSaida})
 def deleta_despesa(query: schemas.BuscaPorId):
